@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You Have a Parcel 🎁</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x:hidden; 
+            overscroll-behavior-y:auto;
+            color: #fff;
+            text-align: center;
+            background: linear-gradient(-45deg, #8e0e4f, #c2185b, #4a148c, #0d2b85, #06134a, #ad1457);
+            background-size: 400% 400%;
+            animation: bg 10s ease infinite;
+        }
+
+        @keyframes bg {
+
+            0%,
+            100% {
+                background-position: 0% 50%
+            }
+
+            50% {
+                background-position: 100% 50%
+            }
+        }
+
+        /* ---------- Moving photo wall ---------- */
+        #wall {
+            position: fixed;
+            inset: -8% -4%;
+            display: flex;
+            gap: 10px;
+            z-index: 0;
+            transform: rotate(-5deg) scale(1.08);
+            pointer-events: none;
+        }
+
+        #wall::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: .5;
+            background: linear-gradient(-45deg, #8e0e4f, #4a148c, #0d2b85, #c2185b);
+            background-size: 400% 400%;
+            animation: bg 8s ease infinite;
+        }
+
+        .col {
+            flex: 1;
+            min-width: 0;
+            height: max-content;
+            animation: scrollUp 42s linear infinite;
+        }
+
+        .col:nth-child(even) {
+            animation-direction: reverse;
+            animation-duration: 54s;
+        }
+
+        .col img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 4/5;
+            object-fit: cover;
+            margin-bottom: 10px;
+            border-radius: 16px;
+            border: 3px solid #ff6fb0;
+            animation: glow 5s ease-in-out infinite;
+        }
+
+        .col img:nth-child(3n) {
+            animation-delay: -2s;
+            border-color: #6ec6ff;
+        }
+
+        @keyframes scrollUp {
+            to {
+                transform: translateY(-50%);
+            }
+        }
+
+        @keyframes glow {
+
+            0%,
+            100% {
+                transform: scale(.94);
+                filter: saturate(.8)
+            }
+
+            50% {
+                transform: scale(1);
+                filter: saturate(1.5) brightness(1.15)
+            }
+        }
+
+        /* ---------- Screens and cards ---------- */
+        .screen {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            gap: 22px;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(.8);
+            transition: .6s;
+        }
+
+        .screen.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        .card {
+            width: 100%;
+            max-width: 720px;
+            padding: 28px 22px;
+            border-radius: 30px;
+            background: rgba(20, 5, 50, .65);
+            backdrop-filter: blur(14px);
+            border: 2px solid rgba(255, 158, 205, .55);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .2);
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: 0;
+            border-radius: 50px;
+            padding: 14px 32px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
+            transition: transform .2s;
+        }
+
+        button:hover {
+            transform: scale(1.1);
+        }
+
+        button:active {
+            transform: scale(.95);
+        }
+
+        .pink {
+            background: linear-gradient(45deg, #a80f57, #e91e78);
+        }
+
+        .blue {
+            background: linear-gradient(45deg, #0d2b85, #2563eb);
+        }
+
+        /* ---------- Call screen ---------- */
+        #call.active .card {
+            animation: buzz 2s infinite;
+        }
+
+        @keyframes buzz {
+
+            0%,
+            40%,
+            100% {
+                transform: rotate(0)
+            }
+
+            5%,
+            15%,
+            25% {
+                transform: rotate(-3deg)
+            }
+
+            10%,
+            20%,
+            30% {
+                transform: rotate(3deg)
+            }
+        }
+
+        .caller-photo {
+            display: block;
+            width: 130px;
+            height: 180px;
+            margin: 10px auto 28px;
+            object-fit: cover;
+            border-radius: 28px;
+            border: 4px solid #fff;
+            box-shadow: 0 0 0 5px #e91e78, 0 0 0 10px #2563eb, 0 12px 30px rgba(0, 0, 0, .4);
+            animation: callerFloat 2s ease-in-out infinite;
+        }
+
+        @keyframes callerFloat {
+            50% {
+                transform: translateY(-6px) scale(1.03);
+            }
+        }
+
+        #call h2 {
+            margin-bottom: 8px;
+        }
+
+        .ring {
+            display: inline-block;
+            animation: shake .5s infinite;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: rotate(-15deg)
+            }
+
+            50% {
+                transform: rotate(15deg)
+            }
+        }
+
+        #answer {
+            animation: hop .8s infinite;
+        }
+
+        @keyframes hop {
+            50% {
+                translate: 0 -8px;
+                box-shadow: 0 0 25px #ff6fb0;
+            }
+        }
+
+        /* ---------- Chat screen ---------- */
+        .avatar {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px;
+            border-radius: 50%;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 62px;
+            animation: pulse 1.4s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, .8)
+            }
+
+            100% {
+                box-shadow: 0 0 0 24px rgba(255, 255, 255, 0)
+            }
+        }
+
+        .bubble {
+            background: #fff;
+            color: #8e0e4f;
+            padding: 16px 20px;
+            border-radius: 22px 22px 22px 4px;
+            font-size: 20px;
+            font-weight: bold;
+            min-height: 84px;
+            text-align: left;
+        }
+
+        /* ---------- Gift screen ---------- */
+        #giftScreen h2,
+        #giftScreen p {
+            background: rgba(20, 5, 50, .7);
+            padding: 10px 18px;
+            border-radius: 30px;
+        }
+
+        .gift {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-top: 60px;
+            cursor: pointer;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-18px)
+            }
+        }
+
+        .box,
+        .lid {
+            position: absolute;
+            background: linear-gradient(135deg, #e91e78, #7a0840);
+        }
+
+        .box {
+            left: 10px;
+            bottom: 0;
+            width: 180px;
+            height: 140px;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .lid {
+            left: 0;
+            top: 30px;
+            width: 200px;
+            height: 45px;
+            border-radius: 10px;
+            z-index: 2;
+            box-shadow: 0 6px 10px rgba(0, 0, 0, .25);
+            transition: 1s cubic-bezier(.3, 1.6, .5, 1);
+        }
+
+        .box::after,
+        .lid::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 30px;
+            margin-left: -15px;
+            background: #1e4fc4;
+        }
+
+        .bow {
+            position: absolute;
+            top: -42px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 58px;
+            z-index: 3;
+        }
+
+        .gift.shaking {
+            animation: shake .2s infinite;
+        }
+
+        .gift.open {
+            animation: none;
+        }
+
+        .gift.open .lid {
+            transform: translate(90px, -200px) rotate(50deg);
+            opacity: 0;
+        }
+
+        /* ---------- Final screen ---------- */
+        h1 {
+            font-size: clamp(42px, 12vw, 80px);
+            line-height: 1.15;
+            text-shadow: 3px 3px 0 #c2185b, 6px 6px 0 #0d2b85;
+            animation: pop 1s;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0)
+            }
+
+            70% {
+                transform: scale(1.15)
+            }
+
+            100% {
+                transform: scale(1)
+            }
+        }
+
+        .quote {
+            font-size: 21px;
+            line-height: 1.6;
+            font-style: italic;
+            white-space: pre-line;
+        }
+
+        .final-inner {
+            max-height: 100%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 22px;
+            width: 100%;
+            padding: 10px;
+        }
+
+        /* ---------- Effects ---------- */
+        canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .photo {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            width: clamp(80px, 24vw, 150px);
+            aspect-ratio: 4/5;
+            object-fit: cover;
+            background: #fff;
+            padding: 6px 6px 18px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, .3);
+            z-index: 9;
+            pointer-events: none;
+        }
+
+        .float {
+            position: fixed;
+            bottom: -60px;
+            font-size: 28px;
+            animation: rise linear forwards;
+            pointer-events: none;
+        }
+
+        @keyframes rise {
+            to {
+                transform: translateY(-120vh) rotate(360deg);
+            }
+        }
+
+        /* ---------- Opening screen ---------- */
+        #start {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: grid;
+            place-items: center;
+            background: rgba(10, 3, 35, .92);
+            cursor: pointer;
+            font-size: 24px;
+            padding: 24px;
+        }
+
+        #start div {
+            animation: beat 1s infinite;
+        }
+
+        @keyframes beat {
+            50% {
+                transform: scale(1.08);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="wall"></div>
+    <canvas id="confetti"></canvas>
+
+    <div id="start">
+        <div>💌<br><br>Something special for you<br>Tap to open</div>
+    </div>
+
+    <section class="screen active" id="call">
+        <div class="card">
+            <img class="caller-photo" src="caller.jpg" alt="Caller">
+            <h2>Delivery Boy</h2>
+            <p><span class="ring">📞</span> Incoming call...</p>
+            <div class="row">
+                <button class="blue" id="decline">Decline</button>
+                <button class="pink" id="answer">Answer</button>
+            </div>
+            <p id="declineMsg" style="margin-top:16px"></p>
+        </div>
+    </section>
+
+    <section class="screen" id="chat">
+        <div class="card">
+            <div class="avatar">📦</div>
+            <div class="bubble" id="bubble"></div>
+            <div class="row">
+                <button class="pink" id="yes">Yes 😍</button>
+                <button class="blue" id="no">No 🙅‍♀️</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="screen" id="giftScreen">
+        <h2>Here is your parcel Bbbbbbbbbbbb!</h2>
+        <div class="gift" id="gift">
+            <div class="bow">🎀</div>
+            <div class="lid"></div>
+            <div class="box"></div>
+        </div>
+        <p>👆 Tap the gift to open it</p>
+    </section>
+
+    <section class="screen" id="final">
+        <div class="final-inner">
+            <h1>Happy New Year 2027 🎉</h1>
+            <div class="card">
+                <h2 id="herName"></h2><br>
+                <p class="quote" id="quote"></p>
+            </div>
+            <button class="pink" id="again">Burst again 🎊</button>
+        </div>
+    </section>
+
+    <script>
+        // ✏️ EDIT THESE
+        const HER_NAME = "Dear Anusuya aka My B 💖\nI loveeee Youuuuuu 💖💖💖";
+        const MY_QUOTE = "May this year give you everything you want💝\nSo that only happy things is the one you always chant😁\nNo matter whatever happens Never ever be tough on yourself😎\nI am with you so you can always say I love myself😘\nAs the year which is coming is brand new🤩\nYou can be sure that Jaggu Dada is always with you🙏\n⭕❗❗⭕";
+        const PHOTOS = ["photo1.jpg", "photo2.jpg", "photo3.jpg", "photo4.jpg", "photo5.jpg", "photo6.jpg",
+            "photo7.jpg", "photo8.jpg", "photo9.jpg", "photo10.jpg", "photo11.jpg", "photo12.jpg"];
+
+        const $ = id => document.getElementById(id);
+        $("herName").textContent = HER_NAME;
+        $("quote").textContent = MY_QUOTE;
+
+        function show(id) {
+            document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+        }
+
+        /* ---------- Photo wall ---------- */
+        const columns = innerWidth < 700 ? 3 : 6;
+        for (let c = 0; c < columns; c++) {
+            const col = document.createElement("div");
+            col.className = "col";
+            for (let i = 0; i < PHOTOS.length * 2; i++) {   // two identical halves give a seamless loop
+                const img = new Image();
+                img.alt = "";
+                img.onerror = () => img.remove();
+                img.src = PHOTOS[(i + c * 2) % PHOTOS.length];
+                col.appendChild(img);
+            }
+            $("wall").appendChild(col);
+        }
+
+        /* ---------- Photo burst ---------- */
+        const loaded = [];
+        PHOTOS.forEach(src => {
+            const img = new Image();
+            img.onload = () => loaded.push(src);
+            img.src = src;
+        });
+
+        function photoBurst() {
+            if (!loaded.length) return;
+            for (let i = 0; i < 30; i++) {
+                const img = document.createElement("img");
+                img.src = loaded[i % loaded.length];
+                img.className = "photo";
+                img.alt = "";
+                document.body.appendChild(img);
+
+                const x = (Math.random() - 0.5) * innerWidth * 0.9;
+                const y = (Math.random() - 0.5) * innerHeight * 0.85;
+                const turn = (Math.random() - 0.5) * 60;
+                const at = (px, py, size, r) =>
+                    `translate(-50%,-50%) translate(${px}px,${py}px) scale(${size}) rotate(${r}deg)`;
+
+                img.animate([
+                    { transform: at(0, 0, 0, 0), opacity: 1 },
+                    { transform: at(x, y, 1, turn), opacity: 1, offset: 0.25 },
+                    { transform: at(x, y + 20, 1, turn), opacity: 1, offset: 0.7 },
+                    { transform: at(x, innerHeight, 0.8, turn * 3), opacity: 0 }
+                ], { duration: 4500, delay: i * 40, easing: "ease-out", fill: "both" })
+                    .onfinish = () => img.remove();
+            }
+        }
+
+        /* ---------- Typing effect ---------- */
+        let typer;
+        function type(text) {
+            clearInterval(typer);
+            const letters = Array.from(text);
+            let i = 0;
+            $("bubble").textContent = "";
+            typer = setInterval(() => {
+                $("bubble").textContent += letters[i++];
+                if (i >= letters.length) clearInterval(typer);
+            }, 45);
+        }
+
+        /* ---------- Story ---------- */
+        $("start").onclick = () => $("start").remove();
+
+        $("decline").onclick = () => {
+            $("declineMsg").textContent = "Oops! This call cannot be declined 😜";
+        };
+
+        $("answer").onclick = () => {
+            show("chat");
+            type("Hello Bbbbbbbbbbbb, I have a parcel for you! 📦 Will you accept it?");
+        };
+
+        $("no").onclick = () => {
+            type("Sorry Bbbbbbbbbbbb, you have to accept it. There is no other choice! 😄");
+            $("no").remove();
+            $("yes").textContent = "Yes 🥰";
+        };
+
+        $("yes").onclick = () => show("giftScreen");
+
+        let opened = false;
+        $("gift").onclick = () => {
+            if (opened) return;
+            opened = true;
+            $("gift").classList.add("shaking");
+            setTimeout(() => {
+                $("gift").classList.replace("shaking", "open");
+                blast();
+                photoBurst();
+            }, 1100);
+            setTimeout(() => {
+                show("final");
+                blast();
+                setInterval(rain, 250);
+            }, 4800);
+        };
+
+        $("again").onclick = () => { blast(); photoBurst(); };
+
+        /* ---------- Confetti ---------- */
+        const canvas = $("confetti"), ctx = canvas.getContext("2d");
+        const colors = ["#e91e78", "#ff6fb0", "#2f6bff", "#6ec6ff", "#ffffff"];
+        let bits = [];
+
+        function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+        addEventListener("resize", resize);
+        resize();
+
+        function add(x, y, vx, vy) {
+            bits.push({
+                x, y, vx, vy,
+                size: 6 + Math.random() * 8,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                angle: Math.random() * 6,
+                spin: (Math.random() - 0.5) * 0.3
+            });
+        }
+        function blast() {
+            const w = canvas.width, h = canvas.height;
+            for (let i = 0; i < 220; i++) {
+                const a = Math.random() * Math.PI * 2, s = Math.random() * 16;
+                add(w / 2, h / 2, Math.cos(a) * s, Math.sin(a) * s - 6);
+            }
+            for (let i = 0; i < 90; i++) {
+                add(0, h, Math.random() * 12, -10 - Math.random() * 14);
+                add(w, h, -Math.random() * 12, -10 - Math.random() * 14);
+            }
+        }
+        function rain() {
+            for (let i = 0; i < 4; i++) add(Math.random() * canvas.width, -10, Math.random() * 2 - 1, 2);
+        }
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            bits.forEach(p => {
+                p.vy = Math.min(p.vy + 0.3, 4);
+                p.vx *= 0.98;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.angle += p.spin;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                ctx.restore();
+            });
+            bits = bits.filter(p => p.y < canvas.height + 20);
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        /* ---------- Floating emojis ---------- */
+        setInterval(() => {
+            const e = document.createElement("span");
+            const icons = ["🎈", "✨", "💖", "💙", "🎁", "🌸"];
+            e.className = "float";
+            e.textContent = icons[Math.floor(Math.random() * icons.length)];
+            e.style.left = Math.random() * 100 + "vw";
+            e.style.animationDuration = 5 + Math.random() * 5 + "s";
+            document.body.appendChild(e);
+            setTimeout(() => e.remove(), 10000);
+        }, 600);
+    </script>
+</body>
+
+</html>
